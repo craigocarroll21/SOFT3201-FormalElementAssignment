@@ -5,7 +5,6 @@ import subprocess
 import sys
 import struct
 
-
 #Function to run a command
 def run_command(command):
     try:
@@ -23,7 +22,6 @@ def run_command(command):
     except PermissionError:
         print("Error: Permission denied")
         sys.exit(1)
-
 
 #Function to get local computer hostname
 def get_hostname():
@@ -101,9 +99,22 @@ if args.r:
             print("Request header validated") 
 
             hostname = get_hostname()
-            network_info = run_command(["ip", "addr"])
 
-            response_data = {"hostname": hostname, "network_info": network_info} 
+            link_result = run_command(["ip", "-json", "link", "show"])
+            address_result = run_command(["ip", "-json", "address", "show"])
+            route_result = run_command(["ip", "-json", "route", "show"])
+
+            interfaces = parse_network_info(link_result)
+            addresses = parse_network_info(address_result)
+            routes = parse_network_info(route_result)
+
+            response_data = { 
+                "hostname": hostname, 
+                "interfaces": interfaces, 
+                "addresses": addresses, 
+                "routes": routes 
+                }
+
 
             json_text = json.dumps(response_data)
             json_data = json_text.encode("utf-8")
@@ -128,6 +139,11 @@ if args.t:
     response_header = recv_exact(client_socket, 9)
     print("Received response header:", response_header)
 
+    if not response_header:
+        print("Error: Failed to receive response header")
+        client_socket.close()
+        sys.exit(1)
+
     magic, message_type, payload_length = struct.unpack("!4sBI", response_header)
 
     if magic == b"RMON" and message_type == 2:
@@ -137,7 +153,7 @@ if args.t:
         client_socket.close()
         sys.exit(1)
     
-    if payload_length == 4096:
+    if payload_length > 4096:
         print("Error: Payload too large")
         client_socket.close()
         sys.exit(1)

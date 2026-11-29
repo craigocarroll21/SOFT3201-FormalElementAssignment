@@ -170,7 +170,24 @@ if args.t:
     json_text = json_data.decode("utf-8")
     received_data = json.loads(json_text)
 
-    print("Received data:", received_data)
+    print("hostname:", received_data["hostname"])
+
+    print("Interfaces:")
+
+    for interface in received_data["interfaces"]:
+        print("Interface:", interface["ifname"])
+
+    print("IP Addresses:")
+
+    for interface in received_data["addresses"]:
+        for address in interface["addr_info"]:
+            print(interface["ifname"], ":", address["local"])
+
+    print("Routes:")
+
+    for route in received_data["routes"]:
+        print("Destination:", route["dst"])
+        print("Gateway:", route.get("gateway", "None"))
 
     with open("remote_network.json", "w") as file:
         json.dump(received_data, file, indent=4)

@@ -103,8 +103,8 @@
                     "dynamic": true,
                     "noprefixroute": true,
                     "label": "enp0s3",
-                    "valid_life_time": 75796,
-                    "preferred_life_time": 75796
+                    "valid_life_time": 73823,
+                    "preferred_life_time": 73823
                 },
                 {
                     "family": "inet6",

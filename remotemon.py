@@ -167,8 +167,14 @@ if args.t:
 
     print("Received JSON size:", len(json_data), "bytes")
 
-    json_text = json_data.decode("utf-8")
-    received_data = json.loads(json_text)
+    try:
+        json_text = json_data.decode("utf-8")
+        received_data = json.loads(json_text)
+    
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        print("Error: Invalid JSON data received")
+        client_socket.close()
+        sys.exit(1)
 
     print("hostname:", received_data["hostname"])
 

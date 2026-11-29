@@ -120,8 +120,15 @@ if args.r:
             json_data = json_text.encode("utf-8")
 
             response_header = struct.pack("!4sBI", b"RMON", 2, len(json_data))
-            connect_socket.sendall(response_header)
-            connect_socket.sendall(json_data)
+
+            try:
+                connect_socket.sendall(response_header)
+                connect_socket.sendall(json_data)
+
+            except OSError:
+                print("Error: Client disconnected during data transfer")
+                connect_socket.close()
+                continue
 
         else:    
             print("Error: Invalid request header")
@@ -129,9 +136,15 @@ if args.r:
             continue
 
 if args.t:
-    client_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-    client_socket.connect((args.ip, args.p))
-    print("Connected to server")
+    try:
+        client_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        client_socket.connect((args.ip, args.p))
+        print("Connected to server")
+
+    except ConnectionRefusedError:
+        print("Error: Could not connect to server. Make sure the server is running.")
+        client_socket.close()
+        sys.exit(1)
 
     request_header = struct.pack("!4sBI", b"RMON", 1, 0)
     client_socket.sendall(request_header)
@@ -170,6 +183,27 @@ if args.t:
     try:
         json_text = json_data.decode("utf-8")
         received_data = json.loads(json_text)
+
+        if not isinstance(received_data, dict):
+            print("Error: Invalid JSON structure")
+            sys.exit(1)
+
+        if "hostname" not in received_data:
+            print("Error: Missing hostname")
+            sys.exit(1)
+        
+        
+        if "interfaces" not in received_data:  
+            print("Error: Missing interfaces")
+            sys.exit(1)
+        
+        if "addresses" not in received_data:  
+            print("Error: Missing addresses")
+            sys.exit(1)
+        
+        if"routes" not in received_data:
+            print("Error: Missing routes")
+            sys.exit(1)
     
     except (UnicodeDecodeError, json.JSONDecodeError):
         print("Error: Invalid JSON data received")
@@ -198,4 +232,4 @@ if args.t:
     with open("remote_network.json", "w") as file:
         json.dump(received_data, file, indent=4)
 
-    
+    print("Network information saved to remote_network.json")

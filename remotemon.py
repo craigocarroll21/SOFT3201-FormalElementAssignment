@@ -1,3 +1,9 @@
+#!/usr/bin/env python3
+#remotemon.py
+#Author: Craig O Carroll
+#Date: 29/11/2026
+#ChatGPT was used to plan the program structure terminal. ChatGPT was also used at difficult points to offer guidence with adding and removing parts of code. Code is written by me 
+
 import argparse
 import socket
 import json
